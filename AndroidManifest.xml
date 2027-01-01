@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.marciel.pccontrole" android:versionCode="9" android:versionName="2.7">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.marciel.pccontrole" android:versionCode="10" android:versionName="2.8">
 <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
 <uses-permission android:name="android.permission.INTERNET"/>
 <application android:icon="@mipmap/ic" android:label="Controle do PC" android:theme="@android:style/Theme.Material.NoActionBar">
