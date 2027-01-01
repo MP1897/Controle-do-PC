@@ -26,6 +26,7 @@ public class Main extends Activity {
         setup.setOnClickListener(new android.view.View.OnClickListener() { public void onClick(android.view.View v) { send("setup"); } });
         add("Desligar", 0xFFE5484D, "poweroff");
         add("Suspender", 0xFFF5A524, "suspend");
+        add("Reiniciar", 0xFFF76B15, "reboot");
         mode = selector("Desktop", "Gaming", "desktop", "gaming", 0xFF3E8BFF, 0xFF30A46C);
         link = new android.view.View(this) { // haste que liga a tela ao lado Gaming
             protected void onDraw(android.graphics.Canvas c) {
@@ -111,7 +112,7 @@ public class Main extends Activity {
         box.addView(s, lp);
     }
     private static String script(String cmd) {
-        if (cmd.equals("poweroff") || cmd.equals("suspend")) return "systemctl " + cmd;
+        if (cmd.equals("poweroff") || cmd.equals("suspend") || cmd.equals("reboot")) return "systemctl " + cmd;
         if (cmd.equals("desktop") || cmd.equals("gaming"))
             return "export XDG_RUNTIME_DIR=/run/user/$(id -u); systemd-run --user --collect --wait --pipe -q steamos-session-select "
                 + (cmd.equals("desktop") ? "plasma" : "gamescope");
@@ -132,7 +133,7 @@ public class Main extends Activity {
         KeyPair kp = KeyPair.genKeyPair(new JSch(), KeyPair.ECDSA, 256);
         ByteArrayOutputStream priv = new ByteArrayOutputStream(), pub = new ByteArrayOutputStream();
         kp.writePrivateKey(priv); kp.writePublicKey(pub, "controle-pc");
-        String rule = "polkit.addRule(function(a,s){if(s.user==\"" + u + "\"&&/^org\\.freedesktop\\.login1\\.(power-off|suspend)(-multiple-sessions)?$/.test(a.id))return polkit.Result.YES;});\n";
+        String rule = "polkit.addRule(function(a,s){if(s.user==\"" + u + "\"&&/^org\\.freedesktop\\.login1\\.(power-off|suspend|reboot)(-multiple-sessions)?$/.test(a.id))return polkit.Result.YES;});\n";
         String b64 = Base64.encodeToString(rule.getBytes("UTF-8"), Base64.NO_WRAP);
         Ssh.run(h, u, pw, null, null, "umask 077; mkdir -p ~/.ssh && printf '\\n%s\\n' '" + pub.toString().trim() + "' >> ~/.ssh/authorized_keys && "
             + "printf '%s\\n' '" + pw.replace("'", "'\\''") + "' | sudo -k -S -p '' sh -c 'echo " + b64 + " | base64 -d > /etc/polkit-1/rules.d/49-controle-pc.rules; chmod 644 /etc/polkit-1/rules.d/49-controle-pc.rules'");
